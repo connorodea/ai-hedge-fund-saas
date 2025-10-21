@@ -1,6 +1,31 @@
-from sqlalchemy import Column, Integer, String, DateTime, Text, Boolean, JSON, ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Text, Boolean, JSON, ForeignKey, Enum as SQLEnum
 from sqlalchemy.sql import func
 from .connection import Base
+import enum
+
+class SubscriptionTier(enum.Enum):
+    STARTER = "starter"
+    PROFESSIONAL = "professional" 
+    ENTERPRISE = "enterprise"
+
+
+class User(Base):
+    __tablename__ = "users"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, unique=True, index=True, nullable=False)
+    name = Column(String, nullable=False)
+    hashed_password = Column(String, nullable=False)
+    is_active = Column(Boolean, default=True)
+    subscription_tier = Column(SQLEnum(SubscriptionTier), default=SubscriptionTier.STARTER)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    trial_ends_at = Column(DateTime(timezone=True), nullable=True)
+    subscription_active = Column(Boolean, default=True)
+    
+    # Usage tracking
+    monthly_analyses_used = Column(Integer, default=0)
+    monthly_analyses_limit = Column(Integer, default=5)  # Based on subscription tier
 
 
 class HedgeFundFlow(Base):
